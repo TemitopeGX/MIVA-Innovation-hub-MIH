@@ -1,22 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { events, formatDate, type HubEvent } from "@/lib/data";
-import { useSaved } from "@/lib/use-saved";
+import { useLive } from "@/lib/content";
+import { formatDate, type HubEvent } from "@/lib/data";
 import EventDetails from "./event-details";
 
 const views = ["Month", "Week", "List"] as const;
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const START = { year: 2027, month: 0 }; // first month of the demo schedule
-export const DEFAULT_MONTHS = 2;
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
-const monthStart = (offset: number) => new Date(Date.UTC(START.year, START.month + offset, 1));
 const monthName = (date: Date) => new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 86_400_000);
 const mondayOf = (date: Date) => addDays(date, -((date.getUTCDay() + 6) % 7));
 
-function Day({ date, muted, onSelect }: { date: string; muted?: boolean; onSelect: (event: HubEvent) => void }) {
+function Day({ date, events, muted, onSelect }: { date: string; events: HubEvent[]; muted?: boolean; onSelect: (event: HubEvent) => void }) {
   return (
     <div className={`min-h-28 p-2 md:min-h-32 md:p-3 ${muted ? "bg-mist/60" : "bg-white"}`}>
       <p className={`text-sm font-bold ${muted ? "text-slate/50" : "text-slate"}`}>{Number(date.slice(8))}</p>
@@ -28,7 +25,10 @@ function Day({ date, muted, onSelect }: { date: string; muted?: boolean; onSelec
 }
 
 export default function CalendarView() {
-  const [months] = useSaved("calendar-months", DEFAULT_MONTHS);
+  const { events, settings } = useLive();
+  const months = settings.calendarMonths;
+  const [startYear, startMonth] = settings.calendarStart.split("-").map(Number);
+  const monthStart = (offset: number) => new Date(Date.UTC(startYear, startMonth - 1 + offset, 1));
   const [view, setView] = useState<(typeof views)[number]>("Month");
   const [monthAt, setMonthAt] = useState(0);
   const [weekAt, setWeekAt] = useState(1);
@@ -88,7 +88,7 @@ export default function CalendarView() {
             {weekdays.map((d) => <p key={d} className="bg-mist p-3 text-sm font-semibold text-slate">{d}</p>)}
             {Array.from({ length: view === "Week" ? 7 : cells }, (_, i) => {
               const date = addDays(view === "Week" ? weekStart : gridStart, i);
-              return <Day key={iso(date)} onSelect={setSelected} date={iso(date)} muted={view === "Month" && date.getUTCMonth() !== first.getUTCMonth()} />;
+              return <Day key={iso(date)} events={events} onSelect={setSelected} date={iso(date)} muted={view === "Month" && date.getUTCMonth() !== first.getUTCMonth()} />;
             })}
           </div>
         </div>

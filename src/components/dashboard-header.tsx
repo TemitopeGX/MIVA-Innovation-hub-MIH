@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { events, formatDate } from "@/lib/data";
+import { useLive } from "@/lib/content";
+import { formatDate } from "@/lib/data";
 import { useProfile } from "@/lib/profile";
 import { useSaved } from "@/lib/use-saved";
 import Avatar from "./avatar";
@@ -43,7 +44,11 @@ const item = "block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-mist";
 export default function DashboardHeader() {
   const [profile] = useProfile();
   const [read, setRead] = useSaved("notifications-read", false);
-  const notices = events.slice(0, 3);
+  const { announcements, events } = useLive();
+  const notices = [
+    ...announcements.filter((a) => a.audience !== "Admins").map((a) => ({ id: `a${a.id}`, title: a.title, date: a.date, href: "/dashboard" })).reverse(),
+    ...events.map((e) => ({ id: `e${e.id}`, title: e.title, date: e.date, href: "/dashboard/events" })),
+  ].slice(0, 4);
 
   return (
     <div className="ml-auto flex items-center gap-2">
@@ -61,7 +66,7 @@ export default function DashboardHeader() {
           {!read && <button type="button" onClick={() => setRead(true)} className="text-xs font-semibold text-red-dark hover:underline">Mark all read</button>}
         </div>
         {notices.map((e) => (
-          <Link key={e.id} href="/dashboard/events" className={item}>
+          <Link key={e.id} href={e.href} className={item}>
             {e.title}
             <span className="block text-xs font-normal text-slate">{formatDate(e.date)}</span>
           </Link>

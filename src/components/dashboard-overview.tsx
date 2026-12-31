@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { events, projects, sessions } from "@/lib/data";
+import { useLive } from "@/lib/content";
 import { useSaved } from "@/lib/use-saved";
 import { panel } from "./dashboard-ui";
 import EventRow from "./event-row";
 
 export default function Overview() {
   const [rsvps] = useSaved<number[]>("rsvps", []);
-  const [joined] = useSaved<string[]>("projects", []);
+  const [joined] = useSaved<number[]>("joined", []);
+  const { events, projects, sessions } = useLive();
   const stats = [
-    ["Events you're attending", rsvps.length, "/dashboard/events"],
-    ["Projects you've joined", joined.length, "/dashboard/projects"],
+    ["Events you're attending", events.filter((e) => rsvps.includes(e.id)).length, "/dashboard/events"],
+    ["Projects you've joined", projects.filter((p) => joined.includes(p.id)).length, "/dashboard/projects"],
     ["Sessions in the library", sessions.length, "/dashboard/sessions"],
   ] as const;
 
@@ -36,7 +37,7 @@ export default function Overview() {
           <h2 className="text-xl font-bold">Projects</h2>
           <ul className="mt-2 divide-y divide-line">
             {projects.map((p) => (
-              <li key={p.name} className="py-4">
+              <li key={p.id} className="py-4">
                 <p className="font-semibold">{p.name}</p>
                 <p className="text-sm text-slate">{p.status} · {p.team}</p>
               </li>

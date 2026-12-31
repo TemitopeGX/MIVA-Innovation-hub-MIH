@@ -20,7 +20,8 @@ Open http://localhost:3000.
 | `/register`, `/signin`, `/reset-password` | Account screens |
 | `/dashboard` and its sub-pages | Member area with a sidebar: overview, events, projects, sessions, calendar, profile |
 | `/events`, `/projects`, `/sessions`, `/calendar` | Member content |
-| `/admin` | Manage events, projects, sessions and users |
+| `/admin` | Content manager: events, projects, sessions, announcements, RSVPs, join requests, members and settings |
+| `/admin-signin` | Admin sign-in screen (not connected yet) |
 | `/privacy`, `/terms`, `/cookies` | Legal placeholders |
 
 ## Design tokens
@@ -34,8 +35,9 @@ This is the front end only.
 
 - No backend or database. The draft mentions FastAPI for this.
 - No authentication: every page, including `/admin`, is open to anyone.
-- Content in `src/lib/data.ts` and `src/app/page.tsx` is demo data. RSVPs, joined projects, profile and the calendar range are saved in the browser only; other admin edits reset on reload.
-- The calendar starts at January 2027. `/admin` sets how many months show (1 to 3).
+- The original content is demo data in `src/lib/data.ts`. Admin edits, RSVPs, joined projects and profile are saved in the visitor's browser only, so other people do not see them. `/admin/settings` exports and imports the content as a file.
+- The home page, footer and legal pages rarely change, so they are built into the code (`src/lib/data.ts` for the home page) and are not in the admin.
+- `/admin/settings` sets the calendar's first month and how many months show (1 to 3).
 - Legal pages need real text.
 - Photos are Unsplash stock (`src/lib/images.ts`); swap in real Hub photos.
 - The Hub logo is `public/mih-logo.png` (`mih-logo-light.png` for dark backgrounds).

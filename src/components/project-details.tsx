@@ -11,28 +11,28 @@ const heading = "mt-8 text-lg font-bold md:text-xl";
 
 export default function ProjectDetails({ project, onClose }: { project: Project; onClose: () => void }) {
   const titleId = useId();
-  const [joined, setJoined] = useSaved<string[]>("projects", []);
-  const member = joined.includes(project.name);
-  const done = project.milestones.filter(([, complete]) => complete).length;
-  const progress = Math.round((done / project.milestones.length) * 100);
+  const [joined, setJoined] = useSaved<number[]>("joined", []);
+  const member = joined.includes(project.id);
+  const done = project.milestones.filter((m) => m.done).length;
+  const progress = Math.round((done / (project.milestones.length || 1)) * 100);
 
   return (
     <DetailDialog
-      image={project.image(1600)}
+      image={project.image}
       labelledBy={titleId}
       onClose={onClose}
       action={
         project.status === "Completed" ? (
           <p className="py-3 text-center font-semibold text-slate">This project is complete</p>
         ) : (
-          <button type="button" aria-pressed={member} onClick={() => setJoined(member ? joined.filter((n) => n !== project.name) : [...joined, project.name])} className={`w-full ${member ? btn.navy : btn.red}`}>
+          <button type="button" aria-pressed={member} onClick={() => setJoined(member ? joined.filter((n) => n !== project.id) : [...joined, project.id])} className={`w-full ${member ? btn.navy : btn.red}`}>
             {member ? "✓ You've joined (tap to leave)" : "Join this project"}
           </button>
         )
       }
     >
       <div className="md:pr-10">
-        <Badge tone={tone[project.status as keyof typeof tone]}>{project.status}</Badge>
+        <Badge tone={tone[project.status]}>{project.status}</Badge>
         <h2 id={titleId} className="mt-2 text-[28px] leading-tight font-bold tracking-tight md:text-5xl">{project.name}</h2>
         <p className="mt-2 font-semibold">{project.team}</p>
       </div>
@@ -50,8 +50,8 @@ export default function ProjectDetails({ project, onClose }: { project: Project;
 
       <h3 className={heading}>Milestones</h3>
       <ul className="mt-3 divide-y divide-line">
-        {project.milestones.map(([label, complete]) => (
-          <li key={label} className="flex items-center gap-4 py-3">
+        {project.milestones.map(({ label, done: complete }, i) => (
+          <li key={i} className="flex items-center gap-4 py-3">
             <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold ${complete ? "bg-navy text-white" : "border border-navy/20"}`}>{complete ? "✓" : ""}</span>
             {label}
             <span className="ml-auto text-sm text-slate">{complete ? "Done" : "To do"}</span>

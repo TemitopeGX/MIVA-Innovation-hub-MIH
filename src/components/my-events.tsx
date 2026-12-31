@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { events } from "@/lib/data";
+import { useLive } from "@/lib/content";
 import { useSaved } from "@/lib/use-saved";
 import { panel } from "./dashboard-ui";
 import EventRow from "./event-row";
 
 export default function MyEvents() {
   const [rsvps] = useSaved<number[]>("rsvps", []);
+  const { events } = useLive();
   const [mine, setMine] = useState(false);
   const list = mine ? events.filter((e) => rsvps.includes(e.id)) : events;
 
