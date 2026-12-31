@@ -17,7 +17,7 @@ export default function Requests() {
 
   return (
     <>
-      <PageHead title="Join requests" text="Members asking to join a project team. Sample requests for now." />
+      <PageHead title="Project requests" text="Members asking to join a project. Sample requests for now." />
       <div className={`${card} mb-5 flex w-fit flex-wrap gap-1 p-2`}>
         {tabs.map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className="rounded-lg px-4 py-2 text-sm font-semibold aria-pressed:bg-navy aria-pressed:text-white">

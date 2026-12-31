@@ -50,12 +50,12 @@ export function CardHead({ title, text, action }: { title: string; text?: string
   );
 }
 
-export function PageHead({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
+export function PageHead({ title, text, children, root = ["Admin", "/admin"] }: { title: string; text: string; children?: ReactNode; root?: [label: string, href: string] }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         <p className="text-xs font-semibold text-slate">
-          <Link href="/admin" className="hover:text-red">Admin</Link> <span aria-hidden>/</span> <span className="text-red-dark">{title}</span>
+          <Link href={root[1]} className="hover:text-red">{root[0]}</Link> <span aria-hidden>/</span> <span className="text-red-dark">{title}</span>
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em]">{title}</h1>
         <p className="mt-1 text-slate">{text}</p>
@@ -86,6 +86,10 @@ const tones: Record<string, string> = {
   Member: "bg-navy/10 text-navy",
   "Has video": "bg-emerald-100 text-emerald-800",
   "No video": "bg-slate/15 text-slate",
+  "To do": "bg-slate/15 text-slate",
+  "In progress": "bg-tan/25 text-[#6f5338]",
+  Done: "bg-emerald-100 text-emerald-800",
+  Invited: "bg-tan/25 text-[#6f5338]",
 };
 
 export function Pill({ children }: { children: string }) {

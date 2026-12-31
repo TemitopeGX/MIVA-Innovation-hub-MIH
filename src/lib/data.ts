@@ -5,7 +5,19 @@ export type EventType = "Event" | "Workshop" | "Meetup";
 export type HubEvent = { visibility?: "Published" | "Draft"; id: number; title: string; date: string; type: EventType; description: string; about: string; time: string; venue: string; host: string; agenda: string[]; bring: string; image: string };
 export type Project = { visibility?: "Published" | "Draft"; id: number; name: string; status: "In Progress" | "Planned" | "Completed"; team: string; description: string; about: string; image: string; stack: string[]; roles: string[]; milestones: { label: string; done: boolean }[] };
 export type Session = { visibility?: "Published" | "Draft"; id: number; title: string; date: string; description: string; videoUrl: string; image: string };
-export type Member = { id: number; name: string; email: string; role: "Admin" | "Member"; status: "Active" | "Deactivated" };
+export type Member = { id: number; name: string; email: string; role: "Admin" | "Member"; status: "Active" | "Deactivated"; teamId?: number; area?: string };
+export type Team = { id: number; name: string; description: string; tools: string; areas: string[]; questions: string[]; leadName: string; leadEmail: string; leadStatus: "None" | "Invited" | "Active" };
+export type TeamRequest = { id: number; teamId: number; name: string; email: string; area: string; experience: string; answers: { question: string; answer: string }[]; link: string; date: string; status: "Pending" | "Approved" | "Declined"; decidedBy?: "Admin" | "Team Lead" };
+// `to` is "admin", "team:<id>" (its lead) or "member:<email>".
+export type Notice = { id: number; to: string; text: string; date: string };
+
+// What a Team Lead hands out and shares. `assignee` is a member's email.
+export type Task = { id: number; teamId: number; title: string; details: string; assignee: string; due: string; status: "To do" | "In progress" | "Done" };
+export type Meeting = { id: number; teamId: number; title: string; date: string; time: string; mode: "Online" | "In person"; place: string; agenda: string };
+export type Resource = { id: number; teamId: number; title: string; kind: "Link" | "Guide" | "Video"; url: string; description: string };
+
+// The account the member dashboard previews.
+export const demoStudentEmail = "member@example.com";
 
 // Demo details by event type: each event can be edited separately in /admin.
 const formats = {
@@ -66,7 +78,26 @@ export const sessions: Session[] = [images.classroom, images.writing, images.foc
   image: image(900),
 }));
 
-export const members: Member[] = [1, 2, 3, 4].map((n) => ({ id: n, name: `Sample member ${n}`, email: `member${n}@example.com`, role: n === 1 ? "Admin" : "Member", status: n === 4 ? "Deactivated" : "Active" }));
+export const members: Member[] = [1, 2, 3, 4].map((n) => ({ id: n, name: `Sample member ${n}`, email: `member${n}@example.com`, role: n === 1 ? "Admin" : "Member", status: n === 4 ? "Deactivated" : "Active", ...(n === 2 && { teamId: 1, area: "Front end" }) }));
+
+const team = (id: number, name: string, description: string, tools: string, areas: string[]): Team => ({
+  id,
+  name,
+  description,
+  tools,
+  areas,
+  questions: ["Why do you want to join this team?", "What would you like to learn or build?", "How much time can you give each week?"],
+  leadName: id === 1 ? "Sample team lead" : "",
+  leadEmail: id === 1 ? "lead@example.com" : "",
+  leadStatus: id === 1 ? "Active" : "None",
+});
+
+export const teams: Team[] = [
+  team(1, "Software Development", "Websites, platforms and mobile apps students actually use.", "Next.js, Flutter, APIs", ["Front end", "Back end", "Mobile"]),
+  team(2, "Graphic and Product Design", "Visuals, research, flows and interfaces.", "Figma, user testing", ["Graphic design", "Product design"]),
+  team(3, "AI and Data", "Models, dashboards and useful automation.", "Python, SQL, LLMs", ["AI", "Data"]),
+  team(4, "Cloud and Security", "Ship it, keep it running and keep it safe.", "Linux, CI/CD, cloud", ["Cloud", "Security"]),
+];
 
 // Demo figures and copy: replace with real ones.
 export const home = {
@@ -81,7 +112,7 @@ export const home = {
     { value: "120+", label: "Student members" },
     { value: "8", label: "Active projects" },
     { value: "24", label: "Sessions run" },
-    { value: "5", label: "Build tracks" },
+    { value: "4", label: "Teams" },
   ],
   about: {
     title: "Online study doesn't have to be solo.",
@@ -89,17 +120,10 @@ export const home = {
     points: ["Short sprints with clear tasks", "Code and design reviews from peers", "A demo at the end of every cycle"],
     image: images.group(1100),
   },
-  tracksHead: { title: "Pick the craft you want to get good at.", text: "Every member starts in one track, and project teams mix them." },
-  tracks: [
-    { title: "Web engineering", text: "Sites and platforms students actually use.", tools: "Next.js, Tailwind, APIs" },
-    { title: "Mobile apps", text: "Products built for the phones in our pockets.", tools: "Flutter, React Native" },
-    { title: "AI and data", text: "Models, dashboards and useful automation.", tools: "Python, SQL, LLMs" },
-    { title: "Product design", text: "Research, flows and interfaces before code.", tools: "Figma, user testing" },
-    { title: "Cloud and security", text: "Ship it, keep it running and keep it safe.", tools: "Linux, CI/CD, cloud" },
-  ],
+  tracksHead: { title: "Pick the craft you want to get good at.", text: "Every member joins one team, and project teams mix them." },
   stepsTitle: "From your first session to shipped work.",
   steps: [
-    { title: "Join", text: "Sign up with your student email and pick a track. No experience needed." },
+    { title: "Join", text: "Sign up with your student email and ask to join a team. No experience needed." },
     { title: "Learn", text: "Attend workshops, or watch the recordings when your schedule allows." },
     { title: "Build", text: "Join a project team, take on a task and get your work reviewed." },
     { title: "Ship", text: "Release it, present it on demo day and add it to your portfolio." },
@@ -130,7 +154,7 @@ export const settings = {
 };
 
 // Announcements, RSVPs and join requests are sample data until there are real accounts.
-export type Announcement = { id: number; title: string; message: string; date: string; audience: "Everyone" | "Members" | "Admins"; visibility?: "Published" | "Draft" };
+export type Announcement = { id: number; title: string; message: string; date: string; audience: "Everyone" | "Members" | "Admins"; visibility?: "Published" | "Draft"; teamId?: number };
 export type Rsvp = { id: number; eventId: number; name: string; email: string; status: "Going" | "Attended" | "No show" };
 export type JoinRequest = { id: number; projectId: number; name: string; email: string; role: string; note: string; status: "Pending" | "Approved" | "Declined" };
 
@@ -147,6 +171,25 @@ export const requests: JoinRequest[] = [
   { id: 1, projectId: 1, ...person(2), role: "Frontend developer", note: "Sample request: I want to help with the dashboard.", status: "Pending" },
   { id: 2, projectId: 1, ...person(3), role: "Product designer", note: "Sample request: I can work on the mobile layouts.", status: "Pending" },
   { id: 3, projectId: 2, ...person(5), role: "Developer", note: "Sample request: interested in this idea.", status: "Approved" },
+];
+
+export const teamRequests: TeamRequest[] = [
+  { id: 1, teamId: 1, ...person(3), area: "Back end", experience: "I have tried it", answers: [{ question: "Why do you want to join this team?", answer: "Sample request: I want to learn how real products are built." }], link: "", date: "2027-01-05", status: "Pending" },
+];
+
+export const notices: Notice[] = ["admin", "team:1"].map((to, i) => ({ id: i + 1, to, text: "Sample member 3 asked to join Software Development.", date: "2027-01-05" }));
+
+export const tasks: Task[] = [
+  { id: 1, teamId: 1, title: "Sample task: set up the project", details: "Sample entry: clone the repository and run it on your laptop.", assignee: "member2@example.com", due: "2027-01-15", status: "Done" },
+  { id: 2, teamId: 1, title: "Sample task: build the profile page", details: "Sample entry: replace with a real task.", assignee: "member2@example.com", due: "2027-01-22", status: "In progress" },
+];
+
+export const meetings: Meeting[] = [
+  { id: 1, teamId: 1, title: "Sample team stand-up", date: "2027-01-11", time: "6:00 PM (WAT)", mode: "Online", place: "Link to be added", agenda: "Sample entry: progress, blockers and next steps." },
+];
+
+export const resources: Resource[] = [
+  { id: 1, teamId: 1, title: "Sample starter guide", kind: "Guide", url: "https://nextjs.org/docs", description: "Sample entry: replace with your own material." },
 ];
 
 export function formatDate(iso: string) {

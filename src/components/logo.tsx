@@ -14,7 +14,7 @@ export default function Logo({ light = false, hubOnly = false }: { light?: boole
         </>
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={light ? "/mih-logo-light.png" : "/mih-logo.png"} alt="Miva Innovation Hub" width={1246} height={195} className={`w-auto ${hubOnly ? "h-6 sm:h-7" : "h-[18px] sm:h-6"}`} />
+      <img src={light ? "/mih-logo-light.png" : "/mih-logo.png"} alt="Miva Innovation Hub" width={1246} height={195} className={`w-auto shrink-0 ${hubOnly ? "h-6 sm:h-7" : "h-[18px] sm:h-6"}`} />
     </span>
   );
 }

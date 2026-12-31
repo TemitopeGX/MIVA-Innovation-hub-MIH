@@ -2,6 +2,7 @@ import Link from "next/link";
 import { home } from "@/lib/data";
 import { EventList, ProjectGrid } from "./content-lists";
 import HeroCarousel from "./hero-carousel";
+import TeamList from "./team-list";
 import { btn, container, Eyebrow, h2, SectionHead } from "./ui";
 
 function Photo({ src, alt, className }: { src: string; alt: string; className: string }) {
@@ -10,7 +11,7 @@ function Photo({ src, alt, className }: { src: string; alt: string; className: s
 }
 
 export default function HomeView() {
-  const { hero, stats, about, tracksHead, tracks, stepsTitle, steps, weekly, faqTitle, faqs, cta } = home;
+  const { hero, stats, about, tracksHead, stepsTitle, steps, weekly, faqTitle, faqs, cta } = home;
   return (
     <>
       <section className={`${container} pt-12 md:pt-16`}>
@@ -56,19 +57,8 @@ export default function HomeView() {
 
       <section id="tracks" className="scroll-mt-24 bg-mist py-24 lg:py-32">
         <div className={container}>
-          <SectionHead eyebrow="Tracks" title={tracksHead.title}>{tracksHead.text}</SectionHead>
-          <ul className="border-t border-navy/15">
-            {tracks.map(({ title, text, tools }) => (
-              <li key={title} className="border-b border-navy/15">
-                <Link href="/register" className="group grid items-center gap-3 py-8 lg:grid-cols-12">
-                  <h3 className="text-2xl font-bold tracking-tight group-hover:text-red md:text-3xl lg:col-span-4">{title}</h3>
-                  <p className="text-slate lg:col-span-4">{text}</p>
-                  <p className="text-sm font-semibold lg:col-span-3">{tools}</p>
-                  <span aria-hidden className="hidden size-12 place-items-center justify-self-end rounded-full border border-navy/20 transition group-hover:border-red group-hover:bg-red group-hover:text-white lg:grid">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SectionHead eyebrow="Teams" title={tracksHead.title}>{tracksHead.text}</SectionHead>
+          <TeamList />
         </div>
       </section>
 

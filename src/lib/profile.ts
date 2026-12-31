@@ -13,7 +13,6 @@ export const defaultProfile = {
   github: "",
   linkedin: "",
   portfolio: "",
-  track: "Web engineering",
   experience: "Beginner",
   hours: "3 to 5 hours",
   skills: [] as string[],

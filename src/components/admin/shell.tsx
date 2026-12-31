@@ -7,6 +7,7 @@ import { useContent } from "@/lib/content";
 import { useProfile } from "@/lib/profile";
 import Avatar from "../avatar";
 import Logo from "../logo";
+import NoticeBell from "../notice-bell";
 import { Icon, type IconName } from "./ui";
 
 type Link_ = { label: string; href: string; icon: IconName; count?: "events" | "projects" | "sessions" | "members" | "announcements" };
@@ -26,7 +27,14 @@ const groups: { title: string; links: Link_[] }[] = [
     links: [
       { label: "Announcements", href: "/admin/announcements", icon: "announce", count: "announcements" },
       { label: "RSVPs", href: "/admin/rsvps", icon: "ticket" },
-      { label: "Join requests", href: "/admin/requests", icon: "inbox" },
+      { label: "Project requests", href: "/admin/requests", icon: "inbox" },
+    ],
+  },
+  {
+    title: "Teams",
+    links: [
+      { label: "Teams and leads", href: "/admin/teams", icon: "members" },
+      { label: "Team requests", href: "/admin/team-requests", icon: "inbox" },
     ],
   },
   { title: "People", links: [{ label: "Members", href: "/admin/members", icon: "members", count: "members" }] },
@@ -78,8 +86,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     <div className="min-h-screen bg-mist lg:flex">
       {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-navy-deep/60 lg:hidden" />}
       <aside className={`${open ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-72 flex-col overflow-y-auto bg-navy-deep text-white lg:sticky lg:top-0 lg:flex lg:h-screen`}>
-        <Link href="/admin" className="flex items-center gap-3 px-6 py-5">
-          <span className="rounded-lg bg-white px-3 py-2"><Logo hubOnly /></span>
+        <Link href="/admin" className="flex flex-col items-start gap-3 px-6 py-6">
+          <Logo hubOnly light />
           <span className="rounded-full bg-red px-2.5 py-1 text-xs font-bold">Admin</span>
         </Link>
         <nav className="flex-1 space-y-5 px-3 py-3">
@@ -116,7 +124,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             <span className={`size-2 rounded-full ${edited ? "bg-emerald-500" : "bg-tan"}`} />
             {edited ? "Edits saved in this browser" : "Original content"}
           </span>
-          <Link href="/" className="ml-auto flex items-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white hover:bg-steel sm:ml-0">View site <Icon name="external" className="size-4" /></Link>
+          <div className="ml-auto sm:ml-0"><NoticeBell to="admin" href="/admin/team-requests" /></div>
+          <Link href="/" className="flex items-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white hover:bg-steel">View site <Icon name="external" className="size-4" /></Link>
         </header>
         <main className="flex-1 p-4 md:p-8">{children}</main>
       </div>

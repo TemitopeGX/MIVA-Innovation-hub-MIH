@@ -11,7 +11,7 @@ const fields: Field[] = [
   { key: "calendarMonths", label: "Months members can view", type: "select", options: [1, 2, 3] },
 ];
 
-const lists = ["events", "projects", "sessions", "members", "announcements", "rsvps", "requests"] as const;
+const lists = ["events", "projects", "sessions", "members", "announcements", "rsvps", "requests", "teams", "teamRequests", "notices", "tasks", "meetings", "resources"] as const;
 
 // A light check that an imported file has the right shape before it replaces anything.
 function valid(data: unknown): data is Partial<Content> {

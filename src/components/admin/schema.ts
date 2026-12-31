@@ -1,8 +1,9 @@
-import { formatDate } from "@/lib/data";
+import { formatDate, type Member } from "@/lib/data";
 import type { Field, Values } from "./fields";
 import { progressOf } from "./ui";
 
-type CollectionConfig = {
+export type CollectionConfig = {
+  tagLabel?: string; // table heading for the tag
   title: string;
   text: string;
   noun: string;
@@ -91,7 +92,7 @@ export const collections: Record<"events" | "projects" | "sessions" | "members" 
     sortable: false,
     tag: (a) => (a.visibility === "Draft" ? "Draft" : "Published"),
     tags: ["Published", "Draft"],
-    columns: [["Date", (a) => formatDate(String(a.date))], ["Audience", (a) => String(a.audience)]],
+    columns: [["Date", (a) => formatDate(String(a.date))], ["Audience", (a) => (a.teamId ? "One team" : String(a.audience))]],
     blank: { title: "", message: "", date: "", audience: "Everyone", visibility: "Draft" },
     fields: [
       { key: "title", label: "Title", required: true, wide: true },
@@ -120,3 +121,73 @@ export const collections: Record<"events" | "projects" | "sessions" | "members" 
   },
 };
 
+// The Team Lead's own lists. Same table and side-panel form as the admin's.
+export function teamCollections(members: Member[]) {
+  const nameOf = (email: unknown) => members.find((m) => m.email === email)?.name ?? "Unassigned";
+  const people = [{ value: "", label: "Unassigned" }, ...members.map((m) => ({ value: m.email, label: m.name }))];
+  return {
+    tasks: {
+      title: "Tasks",
+      text: "Hand out work to your members. They update the status from their dashboard.",
+      noun: "task",
+      name: "title",
+      sortable: false,
+      tag: (t) => String(t.status),
+      tags: ["To do", "In progress", "Done"],
+      columns: [["Assigned to", (t) => nameOf(t.assignee)], ["Due", (t) => formatDate(String(t.due))]],
+      blank: { title: "", details: "", assignee: "", due: "", status: "To do" },
+      fields: [
+        { key: "title", label: "Task", required: true, wide: true },
+        { key: "assignee", label: "Assign to", type: "select", options: people },
+        { key: "due", label: "Due date", type: "date" },
+        { key: "status", label: "Status", type: "select", options: ["To do", "In progress", "Done"] },
+        { key: "details", label: "What needs doing", type: "textarea" },
+      ],
+    },
+    meetings: {
+      title: "Meetings",
+      text: "Schedule your team's sessions. Members see them on their team page.",
+      noun: "meeting",
+      name: "title",
+      sortable: false,
+      tagLabel: "Type",
+      tag: (m) => String(m.mode),
+      tags: ["Online", "In person"],
+      columns: [["Date", (m) => formatDate(String(m.date))], ["Time", (m) => String(m.time || "To be announced")]],
+      blank: { title: "", date: "", time: "", mode: "Online", place: "", agenda: "" },
+      fields: [
+        { key: "title", label: "Title", required: true, wide: true },
+        { key: "date", label: "Date", type: "date", required: true },
+        { key: "time", label: "Time" },
+        { key: "mode", label: "Type", type: "select", options: ["Online", "In person"] },
+        { key: "place", label: "Link or venue" },
+        { key: "agenda", label: "Agenda", type: "textarea" },
+      ],
+    },
+    resources: {
+      title: "Resources",
+      text: "Share guides, links and recordings with your team.",
+      noun: "resource",
+      name: "title",
+      sortable: false,
+      tagLabel: "Type",
+      tag: (r) => String(r.kind),
+      tags: ["Link", "Guide", "Video"],
+      columns: [["Address", (r) => String(r.url)]],
+      blank: { title: "", kind: "Link", url: "", description: "" },
+      fields: [
+        { key: "title", label: "Title", required: true, wide: true },
+        { key: "kind", label: "Type", type: "select", options: ["Link", "Guide", "Video"] },
+        { key: "url", label: "Web address", type: "url", required: true },
+        { key: "description", label: "Description", type: "textarea" },
+      ],
+    },
+    announcements: {
+      ...collections.announcements,
+      text: "Only your members see these.",
+      columns: [["Date", (a) => formatDate(String(a.date))]],
+      blank: { title: "", message: "", date: "", audience: "Members", visibility: "Published" },
+      fields: collections.announcements.fields.filter((f) => f.key !== "audience"),
+    },
+  } satisfies Record<string, CollectionConfig>;
+}
