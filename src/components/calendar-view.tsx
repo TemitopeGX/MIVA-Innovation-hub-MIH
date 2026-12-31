@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { events, formatDate } from "@/lib/data";
+import { events, formatDate, type HubEvent } from "@/lib/data";
 import { useSaved } from "@/lib/use-saved";
+import EventDetails from "./event-details";
 
 const views = ["Month", "Week", "List"] as const;
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -15,12 +16,12 @@ const monthName = (date: Date) => new Intl.DateTimeFormat("en-GB", { month: "lon
 const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 86_400_000);
 const mondayOf = (date: Date) => addDays(date, -((date.getUTCDay() + 6) % 7));
 
-function Day({ date, muted }: { date: string; muted?: boolean }) {
+function Day({ date, muted, onSelect }: { date: string; muted?: boolean; onSelect: (event: HubEvent) => void }) {
   return (
     <div className={`min-h-28 p-2 md:min-h-32 md:p-3 ${muted ? "bg-mist/60" : "bg-white"}`}>
       <p className={`text-sm font-bold ${muted ? "text-slate/50" : "text-slate"}`}>{Number(date.slice(8))}</p>
       {events.filter((e) => e.date === date).map((e) => (
-        <p key={e.id} className="mt-2 rounded-lg bg-navy px-3 py-2 text-xs font-semibold break-words text-white">{e.title}</p>
+        <button key={e.id} type="button" aria-haspopup="dialog" onClick={() => onSelect(e)} className="mt-2 block w-full rounded-lg bg-navy px-3 py-2 text-left text-xs font-semibold break-words text-white hover:bg-red">{e.title}</button>
       ))}
     </div>
   );
@@ -31,6 +32,7 @@ export default function CalendarView() {
   const [view, setView] = useState<(typeof views)[number]>("Month");
   const [monthAt, setMonthAt] = useState(0);
   const [weekAt, setWeekAt] = useState(1);
+  const [selected, setSelected] = useState<HubEvent | null>(null);
 
   const end = iso(addDays(monthStart(months), -1));
   const firstMonday = mondayOf(monthStart(0));
@@ -72,9 +74,11 @@ export default function CalendarView() {
       {view === "List" ? (
         <ul className="mt-6 divide-y divide-line rounded-3xl border border-line bg-white">
           {inRange.map((e) => (
-            <li key={e.id} className="flex flex-wrap justify-between gap-2 px-6 py-5">
-              <span className="font-semibold">{e.title}</span>
-              <span className="text-sm text-slate">{formatDate(e.date)} · {e.type}</span>
+            <li key={e.id}>
+              <button type="button" aria-haspopup="dialog" onClick={() => setSelected(e)} className="group flex w-full flex-wrap justify-between gap-2 px-6 py-5 text-left">
+                <span className="font-semibold group-hover:text-red">{e.title}</span>
+                <span className="text-sm text-slate">{formatDate(e.date)} · {e.type}</span>
+              </button>
             </li>
           ))}
         </ul>
@@ -84,11 +88,12 @@ export default function CalendarView() {
             {weekdays.map((d) => <p key={d} className="bg-mist p-3 text-sm font-semibold text-slate">{d}</p>)}
             {Array.from({ length: view === "Week" ? 7 : cells }, (_, i) => {
               const date = addDays(view === "Week" ? weekStart : gridStart, i);
-              return <Day key={iso(date)} date={iso(date)} muted={view === "Month" && date.getUTCMonth() !== first.getUTCMonth()} />;
+              return <Day key={iso(date)} onSelect={setSelected} date={iso(date)} muted={view === "Month" && date.getUTCMonth() !== first.getUTCMonth()} />;
             })}
           </div>
         </div>
       )}
+      {selected && <EventDetails event={selected} onClose={() => setSelected(null)} />}
     </>
   );
 }
