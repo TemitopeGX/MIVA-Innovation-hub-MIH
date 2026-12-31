@@ -1,0 +1,49 @@
+"use client";
+
+import Link from "next/link";
+import { events, projects, sessions } from "@/lib/data";
+import { useSaved } from "@/lib/use-saved";
+import { panel } from "./dashboard-ui";
+import EventRow from "./event-row";
+
+export default function Overview() {
+  const [rsvps] = useSaved<number[]>("rsvps", []);
+  const [joined] = useSaved<string[]>("projects", []);
+  const stats = [
+    ["Events you're attending", rsvps.length, "/dashboard/events"],
+    ["Projects you've joined", joined.length, "/dashboard/projects"],
+    ["Sessions in the library", sessions.length, "/dashboard/sessions"],
+  ] as const;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-3">
+        {stats.map(([label, value, href]) => (
+          <Link key={label} href={href} className={`${panel} hover:ring-1 hover:ring-navy/30`}>
+            <p className="text-sm font-semibold text-slate">{label}</p>
+            <p className="mt-3 text-5xl font-bold tracking-tight">{value}</p>
+          </Link>
+        ))}
+      </div>
+      <div className="grid gap-6 xl:grid-cols-3">
+        <section className={`${panel} xl:col-span-2`}>
+          <h2 className="text-xl font-bold">Upcoming events</h2>
+          <ul className="[&>li:last-child]:border-0">
+            {events.slice(0, 3).map((e) => <EventRow key={e.id} event={e} />)}
+          </ul>
+        </section>
+        <section className={`${panel} h-fit`}>
+          <h2 className="text-xl font-bold">Projects</h2>
+          <ul className="mt-2 divide-y divide-line">
+            {projects.map((p) => (
+              <li key={p.name} className="py-4">
+                <p className="font-semibold">{p.name}</p>
+                <p className="text-sm text-slate">{p.status} · {p.team}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
