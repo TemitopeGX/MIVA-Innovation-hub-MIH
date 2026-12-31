@@ -17,6 +17,10 @@ Open http://localhost:3000.
 | Route | What it is |
 |---|---|
 | `/` | Landing page |
+| `/dashboard/team` | Students choose one team and answer a few get-to-know-you questions (no scores) |
+| `/team` and its sub-pages | Team Lead dashboard: overview, join requests, members, tasks, meetings, resources, announcements and team details |
+| `/team-signin`, `/team-invite` | Team Lead screens (not connected yet) |
+| `/admin/teams`, `/admin/team-requests` | Add teams, appoint leads, review requests |
 | `/register`, `/signin`, `/reset-password` | Account screens |
 | `/dashboard` and its sub-pages | Member area with a sidebar: overview, events, projects, sessions, calendar, profile |
 | `/events`, `/projects`, `/sessions`, `/calendar` | Member content |
@@ -33,6 +37,7 @@ Plus Jakarta Sans throughout.
 
 This is the front end only.
 
+- Team Lead invites and notification emails are screens only: nothing is sent, and a lead is not really restricted to their team.
 - No backend or database. The draft mentions FastAPI for this.
 - No authentication: every page, including `/admin`, is open to anyone.
 - The original content is demo data in `src/lib/data.ts`. Admin edits, RSVPs, joined projects and profile are saved in the visitor's browser only, so other people do not see them. `/admin/settings` exports and imports the content as a file.

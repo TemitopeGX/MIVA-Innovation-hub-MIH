@@ -12,10 +12,16 @@ export type Content = {
   announcements: defaults.Announcement[];
   rsvps: defaults.Rsvp[];
   requests: defaults.JoinRequest[];
+  teams: defaults.Team[];
+  teamRequests: defaults.TeamRequest[];
+  notices: defaults.Notice[];
+  tasks: defaults.Task[];
+  meetings: defaults.Meeting[];
+  resources: defaults.Resource[];
   settings: typeof defaults.settings;
 };
 
-const base: Content = { events: defaults.events, projects: defaults.projects, sessions: defaults.sessions, members: defaults.members, announcements: defaults.announcements, rsvps: defaults.rsvps, requests: defaults.requests, settings: defaults.settings };
+const base: Content = { events: defaults.events, projects: defaults.projects, sessions: defaults.sessions, members: defaults.members, announcements: defaults.announcements, rsvps: defaults.rsvps, requests: defaults.requests, teams: defaults.teams, teamRequests: defaults.teamRequests, notices: defaults.notices, tasks: defaults.tasks, meetings: defaults.meetings, resources: defaults.resources, settings: defaults.settings };
 
 // Demo CMS: only the sections an admin has changed are stored, and only in this browser.
 export function useContent() {
@@ -29,6 +35,8 @@ export function useContent() {
     content,
     changes,
     save: <K extends keyof Content>(key: K, value: Content[K]) => setChanges({ ...changes, [key]: value }),
+    // Several sections at once: calling save twice would drop the first change.
+    patch: (next: Partial<Content>) => setChanges({ ...changes, ...next }),
     replace: setChanges,
   };
 }

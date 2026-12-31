@@ -29,7 +29,8 @@ export default function AdminSignIn() {
           {sent ? "Nothing was sent: sign-in needs a backend." : "Design preview: sign-in is not connected yet."}{" "}
           <Link href="/admin" className="font-semibold text-red-dark">Preview the admin panel →</Link>
         </p>
-        <Link href="/" className="mt-6 block text-center text-sm font-semibold text-slate hover:text-navy">← Back to website</Link>
+        <Link href="/team-signin" className="mt-6 block text-center text-sm font-bold underline">Team Lead? Sign in here</Link>
+        <Link href="/" className="mt-3 block text-center text-sm font-semibold text-slate hover:text-navy">← Back to website</Link>
       </div>
     </main>
   );

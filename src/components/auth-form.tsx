@@ -36,6 +36,7 @@ export default function AuthForm({ mode }: { mode: "signin" | "register" }) {
       <button className={`${btn.red} w-full`}>{register ? "Create account" : "Sign in"}</button>
       <p role="status" className="text-sm font-semibold text-red-dark">{message}</p>
       <Link href="/dashboard" className="block text-center text-sm font-bold underline">Preview the member dashboard</Link>
+      {!register && <Link href="/team-signin" className="block text-center text-sm font-bold underline">Team Lead sign in</Link>}
       <p className="text-center text-sm text-slate">
         {register ? "Already a member? " : "New here? "}
         <Link href={register ? "/signin" : "/register"} className="font-bold text-navy underline">{register ? "Sign in" : "Sign up"}</Link>

@@ -2,12 +2,12 @@
 
 import { type ChangeEvent, type FormEvent, type ReactNode, useState } from "react";
 import { type Profile, useProfile } from "@/lib/profile";
+import { useMyTeam, useTeams } from "@/lib/teams";
 import Avatar from "./avatar";
 import { panel } from "./dashboard-ui";
 import { btn, Field } from "./ui";
 
 const sections = ["Profile", "Hub preferences", "Notifications", "Privacy", "Account"] as const;
-const tracks = ["Web engineering", "Mobile apps", "AI and data", "Product design", "Cloud and security"];
 const skills = ["HTML and CSS", "JavaScript", "React", "Python", "Flutter", "Figma", "SQL", "Git", "Cloud", "Technical writing", "Project management"];
 const input = "mt-2 w-full rounded-xl border border-navy/15 bg-white px-4 font-normal focus:border-navy";
 
@@ -68,6 +68,8 @@ const text = (data: FormData, keys: (keyof Profile)[]) => Object.fromEntries(key
 
 export default function Settings() {
   const [profile, update] = useProfile();
+  const { team } = useMyTeam();
+  const { clearStudent } = useTeams();
   const [section, setSection] = useState<(typeof sections)[number]>("Profile");
   const [photoError, setPhotoError] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
@@ -107,7 +109,7 @@ export default function Settings() {
         <Avatar name={profile.name} photo={profile.photo} className="size-24 text-2xl" />
         <div className="min-w-52 flex-1">
           <p className="text-2xl font-bold tracking-tight">{profile.name}</p>
-          <p className="text-slate">{profile.track} · {profile.level}</p>
+          <p className="text-slate">{team?.name ?? "No team yet"} · {profile.level}</p>
           <div className="mt-4 flex max-w-sm items-center gap-3">
             <div role="progressbar" aria-label="Profile completeness" aria-valuenow={complete} aria-valuemin={0} aria-valuemax={100} className="h-2 flex-1 overflow-hidden rounded-full bg-mist">
               <div className="h-full rounded-full bg-red transition-all" style={{ width: `${complete}%` }} />
@@ -159,10 +161,9 @@ export default function Settings() {
           )}
 
           {section === "Hub preferences" && (
-            <SaveForm onSave={(d) => update({ ...text(d, ["track", "experience", "hours"]), skills: d.getAll("skills").map(String) })}>
+            <SaveForm onSave={(d) => update({ ...text(d, ["experience", "hours"]), skills: d.getAll("skills").map(String) })}>
               <Card title="How you want to take part" text="Used to match you with teams and events.">
-                <div className="grid gap-5 md:grid-cols-3">
-                  <Select label="Build track" name="track" value={profile.track} options={tracks} />
+                <div className="grid gap-5 md:grid-cols-2">
                   <Select label="Experience" name="experience" value={profile.experience} options={["Beginner", "Intermediate", "Advanced"]} />
                   <Select label="Time each week" name="hours" value={profile.hours} options={["1 to 2 hours", "3 to 5 hours", "6 to 10 hours", "More than 10 hours"]} />
                 </div>
@@ -203,7 +204,7 @@ export default function Settings() {
           {section === "Privacy" && (
             <Card title="Privacy" text="Control what other members can see.">
               <div className="divide-y divide-line">
-                <Toggle label="Show me in the member directory" text="Your name and track are listed." checked={profile.showInDirectory} onChange={(showInDirectory) => update({ showInDirectory })} />
+                <Toggle label="Show me in the member directory" text="Your name and team are listed." checked={profile.showInDirectory} onChange={(showInDirectory) => update({ showInDirectory })} />
                 <Toggle label="Show my email" text="Members can contact you directly." checked={profile.showEmail} onChange={(showEmail) => update({ showEmail })} />
                 <Toggle label="Show my links" text="GitHub, LinkedIn and portfolio." checked={profile.showLinks} onChange={(showLinks) => update({ showLinks })} />
               </div>
@@ -221,13 +222,14 @@ export default function Settings() {
                   <p role="status" className="text-sm text-slate">{passwordMessage}</p>
                 </form>
               </Card>
-              <Card title="Clear my data" text="Removes the profile, photo, RSVPs and joined projects saved in this browser.">
+              <Card title="Clear my data" text="Removes the profile, photo, RSVPs, joined projects and team requests saved in this browser.">
                 <button
                   type="button"
                   className={btn.red}
                   onClick={() => {
                     if (!confirm("Clear everything saved for this demo account in this browser? This cannot be undone.")) return;
-                    ["profile", "rsvps", "projects", "notifications-read"].forEach((k) => localStorage.removeItem(`mih:${k}`));
+                    clearStudent();
+                    ["profile", "rsvps", "joined", "notifications-seen"].forEach((k) => localStorage.removeItem(`mih:${k}`));
                     location.reload();
                   }}
                 >

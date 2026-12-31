@@ -6,7 +6,7 @@ export type Field = {
   key: string;
   label: string;
   type?: "text" | "textarea" | "date" | "month" | "url" | "email" | "select" | "checkbox" | "image" | "lines" | "list";
-  options?: (string | number)[];
+  options?: (string | number | { value: string; label: string })[];
   fields?: Field[]; // for "list"
   noun?: string; // for "list"
   required?: boolean;
@@ -128,7 +128,7 @@ export function Fields({ fields, value, onChange }: { fields: Field[]; value: Va
                   <textarea rows={4} value={((value[key] as string[]) ?? []).join("\n")} onChange={(e) => set(e.target.value.split("\n"))} className={`${input} py-3`} />
                 ) : type === "select" ? (
                   <select value={text} onChange={(e) => set(typeof field.options![0] === "number" ? Number(e.target.value) : e.target.value)} className={`${input} h-11`}>
-                    {field.options!.map((o) => <option key={o} value={o}>{o}</option>)}
+                    {field.options!.map((o) => (typeof o === "object" ? <option key={o.value} value={o.value}>{o.label}</option> : <option key={o} value={o}>{o}</option>))}
                   </select>
                 ) : (
                   <input type={type} required={field.required} value={text} onChange={(e) => set(e.target.value)} className={`${input} h-11`} />

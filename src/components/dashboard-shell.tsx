@@ -8,6 +8,7 @@ import Logo from "./logo";
 
 const nav = [
   ["Overview", "/dashboard", "M3 11 12 4l9 7v9h-6v-6H9v6H3z"],
+  ["My team", "/dashboard/team", "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-6 12-6 12 0M16 6a3 3 0 0 1 0 5M18 15c2 1 3 2 3 5"],
   ["My events", "/dashboard/events", "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"],
   ["My projects", "/dashboard/projects", "M3 7h7l2 2h9v10H3z"],
   ["Sessions", "/dashboard/sessions", "M4 6h16v12H4zM10 9l5 3-5 3z"],
