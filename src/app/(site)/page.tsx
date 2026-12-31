@@ -110,7 +110,7 @@ export default function Home() {
           <Link href="/projects" className={btn.outline}>All projects</Link>
         </SectionHead>
         <div className="grid gap-x-6 gap-y-12 md:grid-cols-3">
-          {projects.map((p) => <ProjectCard key={p.name} project={p} />)}
+          {projects.map((p) => <ProjectCard key={p.name} name={p.name} />)}
         </div>
       </section>
 

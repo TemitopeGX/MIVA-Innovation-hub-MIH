@@ -46,10 +46,12 @@ export const events: HubEvent[] = [
 ];
 
 export const projects = [
-  { image: images.desk, name: "Miva Innovation Hub Website", status: "In Progress", team: "Web team", description: "The Hub's own website: events, projects, sessions and a calendar." },
-  { image: images.writing, name: "Sample planned project", status: "Planned", team: "Team to be named", description: "Sample entry: replace with a real project." },
-  { image: images.focus, name: "Sample completed project", status: "Completed", team: "Team to be named", description: "Sample entry: replace with a real project." },
+  { image: images.desk, name: "Miva Innovation Hub Website", status: "In Progress", team: "Web team", description: "The Hub's own website: events, projects, sessions and a calendar.", about: "A home for the Hub, where members find events, follow projects, watch recorded sessions and see what is coming up.", stack: ["Next.js", "Tailwind CSS", "TypeScript"], roles: ["Frontend developer", "Backend developer", "Product designer", "Content writer"], milestones: [["Design and front end", true], ["Backend and accounts", false], ["Testing with members", false], ["Public launch", false]] as [string, boolean][] },
+  { image: images.writing, name: "Sample planned project", status: "Planned", team: "Team to be named", description: "Sample entry: replace with a real project.", about: "Sample entry: describe the problem this project solves and who it is for.", stack: ["To be decided"], roles: ["Team lead", "Developer", "Designer"], milestones: [["Research the problem", false], ["Plan the first version", false], ["Build and test", false]] as [string, boolean][] },
+  { image: images.focus, name: "Sample completed project", status: "Completed", team: "Team to be named", description: "Sample entry: replace with a real project.", about: "Sample entry: describe what was built and what the team learned.", stack: ["Add the tools used"], roles: ["Team lead", "Developer", "Designer"], milestones: [["Planning", true], ["Build", true], ["Demo day", true]] as [string, boolean][] },
 ];
+
+export type Project = (typeof projects)[number];
 
 export const sessions = [1, 2, 3, 4, 5, 6].map((n) => ({
   title: `Sample session ${n}`,

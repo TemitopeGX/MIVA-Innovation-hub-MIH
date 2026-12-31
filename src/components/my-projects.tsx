@@ -1,12 +1,15 @@
 "use client";
 
-import { projects } from "@/lib/data";
+import { useState } from "react";
+import { type Project, projects } from "@/lib/data";
 import { useSaved } from "@/lib/use-saved";
 import { panel } from "./dashboard-ui";
+import ProjectDetails from "./project-details";
 import { Badge, btn } from "./ui";
 
 export default function MyProjects() {
   const [joined, setJoined] = useSaved<string[]>("projects", []);
+  const [selected, setSelected] = useState<Project | null>(null);
 
   return (
     <ul className="space-y-4">
@@ -18,8 +21,11 @@ export default function MyProjects() {
             <img src={p.image(300)} alt="" className="h-24 w-36 rounded-xl object-cover" />
             <div className="min-w-56 flex-1">
               <Badge tone={p.status === "In Progress" ? "red" : "tan"}>{p.status}</Badge>
-              <h2 className="mt-1 text-xl font-bold">{p.name}</h2>
+              <h2 className="mt-1 text-xl font-bold">
+                <button type="button" aria-haspopup="dialog" onClick={() => setSelected(p)} className="text-left hover:text-red">{p.name}</button>
+              </h2>
               <p className="text-sm text-slate">{p.description}</p>
+              <button type="button" aria-haspopup="dialog" onClick={() => setSelected(p)} className="mt-2 text-sm font-semibold text-red-dark">View details →</button>
             </div>
             {p.status === "Completed" ? (
               <span className="text-sm font-semibold text-slate">Closed</span>
@@ -31,6 +37,7 @@ export default function MyProjects() {
           </li>
         );
       })}
+      {selected && <ProjectDetails project={selected} onClose={() => setSelected(null)} />}
     </ul>
   );
 }
